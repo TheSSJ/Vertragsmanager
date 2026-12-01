@@ -7,10 +7,10 @@ Native Android-App für Android 11 oder neuer. Das Gerät benötigt einen hardwa
 Mit JDK 17 und Android SDK 35 im Projektverzeichnis ausführen.
 
 ```powershell
-.\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+.\gradlew.bat :app:assembleRelease :app:testReleaseUnitTest :app:lintRelease
 ```
 
-Ein Erstbuild braucht Zugriff auf Google Maven und Maven Central. Das Debug-APK liegt unter `app/build/outputs/apk/debug/app-debug.apk`.
+Ein Erstbuild braucht Zugriff auf Google Maven und Maven Central. Die optimierte ARM64-APK liegt unter `app/build/outputs/apk/release/app-release.apk`. Für ein Update einer bestehenden Installation benötigt der Build denselben lokalen Signaturschlüssel wie die ursprüngliche APK. Vergleiche das Zertifikat mit dem vorherigen Release vor der Veröffentlichung.
 
 Verträge, Dokumente und Backups funktionieren offline. Die standardmäßig aktive Update-Prüfung fragt beim App-Start über HTTPS den neuesten öffentlichen GitHub-Release ab. Vertragsdaten und Zugangsdaten werden dabei nicht übertragen. Unter **Einstellungen → App-Updates** lässt sich die Automatik ausschalten und eine manuelle Prüfung starten. Wenn ein Update verfügbar ist, öffnet die App auf Wunsch die GitHub-Release-Seite.
 
