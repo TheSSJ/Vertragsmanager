@@ -15,7 +15,6 @@ internal data class BackupContent(
 
 internal const val MAX_ENTRIES = 10_000
 internal const val MAX_TEXT = 8_000
-internal val dateRange = LocalDate.of(1900, 1, 1)..LocalDate.of(2200, 12, 31)
 
 internal fun validate(contract: Contract) {
     canonicalId(contract.id)
@@ -24,7 +23,7 @@ internal fun validate(contract: Contract) {
         contract.plan, contract.notes, contract.paymentMethod, contract.providerAddress).all { it.length <= MAX_TEXT })
     require(contract.amountCents >= 0 && contract.minimumMonths in 0..1200 &&
         contract.renewalMonths in 0..1200 && contract.noticeValue in 0..3650)
-    require(listOfNotNull(contract.start, contract.nextDebit, contract.cancellation).all { it in dateRange })
+    require(listOfNotNull(contract.start, contract.nextDebit, contract.cancellation).all { it.year in contractDateYears })
 }
 
 internal fun validate(profile: Profile) {

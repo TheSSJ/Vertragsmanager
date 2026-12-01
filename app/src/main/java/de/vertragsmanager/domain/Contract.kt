@@ -5,11 +5,13 @@ import java.math.RoundingMode
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
+internal val contractDateYears = 1900..2200
+
 enum class Category(val label: String, val glyph: String, val color: Long) {
     HOUSING("Wohnen", "⌂", 0xff285c8d), UTILITIES("Energie", "ϟ", 0xff86560b),
     TELECOM("Telekommunikation", "☎", 0xff564795), INSURANCE("Versicherung", "◇", 0xff156453),
     MOBILITY("Mobilität", "↗", 0xff8b4156), SUBSCRIPTION("Abos", "♫", 0xff514c76),
-    OTHER("Sonstiges", "•", 0xff53606c)
+    LOANS("Kredite", "€", 0xff315f3d), OTHER("Sonstiges", "•", 0xff53606c)
 }
 enum class Interval(val label: String, val paymentsPerYear: Int) {
     MONTHLY("Monatlich", 12), QUARTERLY("Vierteljährlich", 4), SEMI_ANNUAL("Halbjährlich", 2),
