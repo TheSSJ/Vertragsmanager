@@ -12,9 +12,12 @@ import de.vertragsmanager.data.RestoreMode
 import de.vertragsmanager.data.VaultSnapshot
 import de.vertragsmanager.domain.Contract
 import de.vertragsmanager.domain.Profile
+import de.vertragsmanager.platform.GitHubUpdates
 import de.vertragsmanager.platform.Reminders
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class VaultViewModel(app: Application) : AndroidViewModel(app) {
     private val application = app as VaultApplication
@@ -32,6 +35,17 @@ class VaultViewModel(app: Application) : AndroidViewModel(app) {
     var timeoutSeconds by mutableStateOf(settings.getInt("timeout", 30))
         private set
 
+    val installedVersion = app.packageManager.getPackageInfo(app.packageName, 0).versionName.orEmpty()
+    var automaticUpdates by mutableStateOf(settings.getBoolean("automatic_updates", true))
+        private set
+    var checkingUpdates by mutableStateOf(false)
+        private set
+    var updateStatus by mutableStateOf<String?>(null)
+        private set
+    var offeredUpdate by mutableStateOf<String?>(null)
+        private set
+    private var startupCheckStarted = false
+
     fun security(enabled: Boolean, timeout: Int) {
         if (!settings.edit().putBoolean("lock", enabled).putInt("timeout", timeout).commit()) {
             error = "Die Sicherheitseinstellung konnte nicht gespeichert werden."
@@ -42,8 +56,42 @@ class VaultViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun clearError() { error = null }
-    fun start() { if (snapshot == null) task("Tresor konnte nicht geöffnet werden.", clean = true) {} }
+    fun start() {
+        if (snapshot == null) task("Tresor konnte nicht geöffnet werden.", clean = true) {}
+        if (automaticUpdates && !startupCheckStarted) checkUpdates(manual = false)
+    }
     fun reschedule() { snapshot?.let { Reminders.schedule(application, it.contracts) } }
+
+    fun configureAutomaticUpdates(enabled: Boolean) {
+        settings.edit().putBoolean("automatic_updates", enabled).apply()
+        automaticUpdates = enabled
+        if (enabled && !startupCheckStarted) checkUpdates(manual = false)
+        if (!enabled) offeredUpdate = null
+    }
+
+    fun checkUpdates(manual: Boolean = true) {
+        if (checkingUpdates) return
+        startupCheckStarted = true
+        checkingUpdates = true
+        updateStatus = null
+        viewModelScope.launch {
+            try {
+                val tag = withContext(Dispatchers.IO) { GitHubUpdates.newerRelease(installedVersion) }
+                if (manual || automaticUpdates) {
+                    offeredUpdate = tag
+                    updateStatus = tag?.let { "Version $it ist verfügbar." } ?: "Kein neueres Update verfügbar."
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                if (manual || automaticUpdates) updateStatus = "Update-Prüfung fehlgeschlagen. Prüfe die Verbindung zu GitHub."
+            } finally {
+                checkingUpdates = false
+            }
+        }
+    }
+
+    fun dismissUpdate() { offeredUpdate = null }
 
     fun save(contract: Contract, done: () -> Unit) = task("Vertrag konnte nicht gespeichert werden.", done = done) {
         vault.save(contract)

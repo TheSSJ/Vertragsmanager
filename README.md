@@ -10,7 +10,9 @@ Mit JDK 17 und Android SDK 35 im Projektverzeichnis ausführen.
 .\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
 ```
 
-Ein Erstbuild braucht Zugriff auf Google Maven und Maven Central. Die installierte App läuft offline. Das Debug-APK liegt unter `app/build/outputs/apk/debug/app-debug.apk`.
+Ein Erstbuild braucht Zugriff auf Google Maven und Maven Central. Das Debug-APK liegt unter `app/build/outputs/apk/debug/app-debug.apk`.
+
+Verträge, Dokumente und Backups funktionieren offline. Die standardmäßig aktive Update-Prüfung fragt beim App-Start über HTTPS den neuesten öffentlichen GitHub-Release ab. Vertragsdaten und Zugangsdaten werden dabei nicht übertragen. Unter **Einstellungen → App-Updates** lässt sich die Automatik ausschalten und eine manuelle Prüfung starten. Wenn ein Update verfügbar ist, öffnet die App auf Wunsch die GitHub-Release-Seite.
 
 Die Geräteprüfung läuft mit `.\gradlew.bat :app:connectedDebugAndroidTest` auf einem Android-Gerät mit hardwaregestütztem Keystore. Der Test erzeugt einen Testvertrag, ein PDF und zwei getrennte Testdatenbanken im privaten App-Cache.
 

@@ -49,6 +49,17 @@ internal fun SettingsScreen(model: VaultViewModel, profile: Profile, configureLo
     val source = documents.restoreSource
     LaunchedEffect(source) { if (source != null) action = BackupAction.IMPORT }
     ScreenColumn {
+        Section("App-Updates") {
+            Text("Installierte Version ${model.installedVersion}")
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("Beim Start automatisch prüfen", Modifier.weight(1f))
+                Switch(checked = model.automaticUpdates, onCheckedChange = model::configureAutomaticUpdates)
+            }
+            OutlinedButton(onClick = { model.checkUpdates() }, enabled = !model.checkingUpdates) {
+                Text(if (model.checkingUpdates) "Prüfe GitHub …" else "Jetzt auf Updates prüfen")
+            }
+            model.updateStatus?.let { Text(it) }
+        }
         Section("Sicherheit") {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("App-Sperre", Modifier.weight(1f))

@@ -1,5 +1,9 @@
 package de.vertragsmanager.ui
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
@@ -18,9 +22,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import de.vertragsmanager.VaultViewModel
 import de.vertragsmanager.domain.Contract
+import de.vertragsmanager.platform.GitHubUpdates
 
 private enum class Tab(val title: String, val icon: ImageVector) {
     HOME("Übersicht", Icons.Default.Home), CONTRACTS("Verträge", Icons.AutoMirrored.Filled.List),
@@ -120,6 +126,21 @@ fun VaultScreen(model: VaultViewModel, foreground: Boolean, locked: Boolean, unl
         if (snapshot != null) model.error?.let { error ->
             AlertDialog(onDismissRequest = model::clearError, title = { Text("Vorgang fehlgeschlagen") },
                 text = { Text(error) }, confirmButton = { TextButton(onClick = model::clearError) { Text("Schließen") } })
+        }
+        if (foreground && snapshot != null && model.error == null) model.offeredUpdate?.let { tag ->
+            val context = LocalContext.current
+            AlertDialog(onDismissRequest = model::dismissUpdate, title = { Text("Update verfügbar") },
+                text = { Text("Vertragsmanager $tag ist auf GitHub verfügbar.") },
+                confirmButton = {
+                    TextButton(onClick = {
+                        try {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GitHubUpdates.releaseUrl(tag))))
+                        } catch (_: ActivityNotFoundException) {
+                            Toast.makeText(context, "GitHub konnte nicht geöffnet werden.", Toast.LENGTH_SHORT).show()
+                        }
+                        model.dismissUpdate()
+                    }) { Text("Release öffnen") }
+                }, dismissButton = { TextButton(onClick = model::dismissUpdate) { Text("Später") } })
         }
     }
 }
